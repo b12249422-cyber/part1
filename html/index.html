@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>網站僅供CRM1231-1報告使用</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            gogoro: {
+              green: '#00D26A',
+              emerald: '#00B85C',
+              dark: '#1E293B',
+              bg: '#F5F6F8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #F5F6F8;
+      color: #1E293B;
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hotspot-pill {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      z-index: 10;
+    }
+    .hotspot-pill:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+    .hotspot-pill.active {
+      background-color: #00D26A;
+      color: #FFFFFF;
+      border-color: #00D26A;
+      box-shadow: 0 8px 26px rgba(0, 210, 106, 0.5);
+      transform: translate(-50%, -50%) scale(1.07);
+    }
+
+    #scooter-photo {
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #scooter-photo.switching {
+      opacity: 0.25;
+      transform: scale(0.985);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    @keyframes pulseBorder {
+      0% { box-shadow: 0 0 0 0 rgba(0, 210, 106, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(0, 210, 106, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 210, 106, 0); }
+    }
+    .card-highlight {
+      border-color: #00D26A !important;
+      animation: pulseBorder 1.2s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部極簡導覽列 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-200 px-4 sm:px-8 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-3 sm:gap-4">
+      <div class="flex items-center gap-2 select-none">
+        <svg class="h-7 w-auto text-slate-900" viewBox="0 0 156 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="gogoro">
+          <path d="M13 8.5C8.3 8.5 4.5 12.1 4.5 16.8C4.5 21.5 8.3 25 13 25C15.5 25 17.6 24 19 22.4V24.5C19 27.3 16.8 29.2 13.4 29.2C10.9 29.2 9.1 28.1 8.3 26.5L5.2 28.2C6.6 31 9.6 32.6 13.5 32.6C19.1 32.6 22.8 29.3 22.8 24.1V9H19V11.1C17.6 9.5 15.5 8.5 13 8.5ZM13.7 21.6C10.8 21.6 8.5 19.6 8.5 16.8C8.5 14 10.8 11.9 13.7 11.9C16.6 11.9 18.9 14 18.9 16.8C18.9 19.6 16.6 21.6 13.7 21.6Z" fill="currentColor"/>
+          <path d="M35.5 8.5C30.3 8.5 26.3 12.2 26.3 17C26.3 21.8 30.3 25.5 35.5 25.5C40.7 25.5 44.7 21.8 44.7 17C44.7 12.2 40.7 8.5 35.5 8.5ZM35.5 22C32.5 22 30.3 19.9 30.3 17C30.3 14.1 32.5 12 35.5 12C38.5 12 40.7 14.1 40.7 17C40.7 19.9 38.5 22 35.5 22Z" fill="currentColor"/>
+          <path d="M56.5 8.5C51.8 8.5 48 12.1 48 16.8C48 21.5 51.8 25 56.5 25C59 25 61.1 24 62.5 22.4V24.5C62.5 27.3 60.3 29.2 56.9 29.2C54.4 29.2 52.6 28.1 51.8 26.5L48.7 28.2C50.1 31 53.1 32.6 57 32.6C62.6 32.6 66.3 29.3 66.3 24.1V9H62.5V11.1C61.1 9.5 59 8.5 56.5 8.5ZM57.2 21.6C54.3 21.6 52 19.6 52 16.8C52 14 54.3 11.9 57.2 11.9C60.1 11.9 62.4 14 62.4 16.8C62.4 19.6 60.1 21.6 57.2 21.6Z" fill="currentColor"/>
+          <path d="M79 8.5C73.8 8.5 69.8 12.2 69.8 17C69.8 21.8 73.8 25.5 79 25.5C84.2 25.5 88.2 21.8 88.2 17C88.2 12.2 84.2 8.5 79 8.5ZM79 22C76 22 73.8 19.9 73.8 17C73.8 14.1 76 12 79 12C82 12 84.2 14.1 84.2 17C84.2 19.9 82 22 79 22Z" fill="currentColor"/>
+          <path d="M96 11.4V9H92.2V25H96.1V17.1C96.1 13.8 98.1 12.2 101.2 12.2C101.8 12.2 102.4 12.3 102.9 12.4V8.7C102.4 8.6 101.8 8.5 101.2 8.5C98.8 8.5 97 9.6 96 11.4Z" fill="currentColor"/>
+          <path d="M113.5 8.5C108.3 8.5 104.3 12.2 104.3 17C104.3 21.8 108.3 25.5 113.5 25.5C118.7 25.5 122.7 21.8 122.7 17C122.7 12.2 118.7 8.5 113.5 8.5ZM113.5 22C110.5 22 108.3 19.9 108.3 17C108.3 14.1 110.5 12 113.5 12C116.5 12 118.7 14.1 118.7 17C118.7 19.9 116.5 22 113.5 22Z" fill="currentColor"/>
+          <circle cx="131" cy="22.5" r="3" fill="#00D26A"/>
+        </svg>
+        <span class="h-5 w-[1px] bg-gray-300 hidden sm:inline-block"></span>
+        <span class="text-sm sm:text-base font-bold tracking-tight text-slate-800">線上客製選配平台</span>
+        <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          輪到你作主
+        </span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button onclick="resetConfig()" class="text-xs sm:text-sm text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-full hover:bg-gray-100 transition font-medium">
+        重設配置
+      </button>
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-[#00D26A] animate-pulse"></span>
+        CRM 報告互動展示版
+      </span>
+    </div>
+  </header>
+
+  <!-- 主工作區 -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- 左側主互動舞台 -->
+    <section class="lg:col-span-7 xl:col-span-8 bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+
+      <!-- 舞台頂部：車款切換與車色快選 -->
+      <div class="p-4 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="inline-flex p-1 bg-gray-100 rounded-full self-start">
+          <button type="button" onclick="selectModel('delight')" id="model-btn-delight"
+            class="model-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition">
+            Gogoro Delight
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span class="text-xs font-semibold text-slate-500">車身配色：</span>
+          <div id="top-color-swatches" class="flex items-center gap-2"></div>
+        </div>
+      </div>
+
+      <!-- 中央車輛視覺展示舞台 -->
+      <div class="relative flex-1 min-h-[450px] sm:min-h-[520px] lg:min-h-[570px] bg-write flex flex-col items-center justify-between p-4 sm:p-6 select-none overflow-hidden">
+
+        <!-- 舞台左上狀態列 -->
+        <div class="w-full flex items-start justify-between z-20">
+          <div class="flex flex-col gap-1 pointer-events-none">
+            <div class="flex items-center gap-2">
+              <span id="stage-color-label" class="text-sm font-bold text-black">泡泡粉 Bubble Pink</span>
+              <span id="stage-angle-badge" class="px-2 py-0.5 rounded-md bg-white/10 text-[#00D26A] text-[11px] font-bold">視角：左前</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 實車圖片 + 依角度動態生成的懸浮熱點標籤 -->
+        <div class="relative w-full max-w-[720px] my-auto mx-auto select-none flex items-center justify-center">
+          <img id="scooter-photo" src="delight泡泡粉(左前).png" alt="Gogoro Delight" class="w-full max-h-[430px] object-contain block" />
+          <div id="hotspots-layer" class="absolute inset-0"></div>
+        </div>
+
+        <!-- 舞台底部：三視角切換膠囊控制列（左前 / 左 / 左後） -->
+        <div class="z-20 mt-2 flex items-center gap-1.5 p-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15">
+          <button type="button" onclick="selectAngle('左前')" id="angle-btn-左前"
+            class="angle-btn px-4 py-1.5 rounded-full text-xs font-bold bg-[#00D26A] text-white shadow transition">
+            左前視角
+          </button>
+          <button type="button" onclick="selectAngle('左')" id="angle-btn-左"
+            class="angle-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition">
+            左側視角
+          </button>
+          <button type="button" onclick="selectAngle('左後')" id="angle-btn-左後"
+            class="angle-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition">
+            左後視角
+          </button>
+        </div>
+      </div>
+
+      <!-- 舞台底部：即時配置狀態膠囊列 -->
+      <div class="px-5 py-3.5 bg-white border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <div class="flex flex-wrap items-center gap-2" id="active-badges-bar"></div>
+        <span class="text-slate-400">* 點選右側硬體卡片將自動切換至對應拍攝視角</span>
+      </div>
+    </section>
+
+    <!-- 右側選配與軟體體驗面板 -->
+    <aside class="lg:col-span-5 xl:col-span-4 bg-white rounded-3xl border border-gray-200 shadow-sm flex flex-col lg:max-h-[calc(100vh-6.5rem)] lg:sticky lg:top-20 overflow-hidden">
+
+      <div class="p-5 sm:p-6 border-b border-gray-100">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h1 id="panel-model-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+              Gogoro Delight 線上選配
+            </h1>
+            <p id="panel-model-subtitle" class="text-xs text-slate-500 mt-1">
+              基礎車價 <span id="base-price-text" class="font-semibold text-slate-700">$89,800</span> 起（未含政府補助）
+            </p>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] font-semibold text-slate-400 block">預估總價</span>
+            <span id="header-total-price" class="text-xl font-black text-[#00B85C] tracking-tight">$94,100</span>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 p-1 bg-gray-100 rounded-2xl">
+          <button type="button" onclick="switchPanelTab('hardware')" id="tab-btn-hardware"
+            class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition flex items-center justify-center gap-1.5">
+            <span>硬體與外觀選配</span>
+            <span id="hw-count-pill" class="px-1.5 py-0.2 rounded-full text-[11px] bg-emerald-100 text-emerald-700">2</span>
+          </button>
+          <button type="button" onclick="switchPanelTab('software')" id="tab-btn-software"
+            class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition flex items-center justify-center gap-1.5">
+            <span>iQ System 7天體驗</span>
+            <span id="sw-count-pill" class="px-1.5 py-0.2 rounded-full text-[11px] bg-sky-100 text-sky-700">2</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="panel-scroll-container" class="flex-1 overflow-y-auto custom-scroll p-5 sm:p-6 space-y-4">
+        <div id="hardware-tab-content" class="space-y-3.5"></div>
+
+        <div id="software-tab-content" class="hidden space-y-3.5">
+          <div class="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-sky-50 border border-emerald-200/80">
+            <div class="flex items-center gap-2 text-xs font-bold text-emerald-800">
+              <span class="px-2 py-0.5 rounded-full bg-[#00D26A] text-white text-[10px]">CRM 創新機制</span>
+              先試用後買斷，消除軟體付費疑慮
+            </div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              新車交車後即可透過 iQ System 雲端開通勾選之智慧功能，免費體驗 7 天實際上路感受作動，滿意再決定是否付費買斷。
+            </p>
+          </div>
+          <div id="software-list-container" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 bg-slate-50/90 backdrop-blur border-t border-gray-200">
+        <div class="flex items-center justify-between text-xs sm:text-sm mb-3">
+          <div class="font-semibold text-slate-700">
+            已選配 <span id="summary-hw-count" class="text-[#00B85C] font-extrabold">2</span> 項
+            <span class="mx-1.5 text-gray-300">|</span>
+            免費體驗 <span id="summary-trial-count" class="text-sky-600 font-extrabold">2</span> 項
+          </div>
+          <div class="font-extrabold text-slate-900">
+            合計 <span id="summary-total-price" class="text-base">$94,100</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="openBookingModal()"
+          class="w-full py-3.5 px-6 rounded-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2">
+          <span id="cta-button-text">已選配 2 項｜儲存配置並預約門市賞車</span>
+          <svg class="w-4 h-4 text-[#00D26A]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- 預約門市賞車確認彈窗 -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-lg w-full border border-gray-200 shadow-2xl overflow-hidden">
+      <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-[#00D26A]"></span>
+          <h2 class="text-lg font-extrabold text-slate-900">專屬客製配置單已生成</h2>
+        </div>
+        <button type="button" onclick="closeBookingModal()" class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-gray-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 max-h-[70vh] overflow-y-auto custom-scroll">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">配置專屬代碼</span>
+            <p id="modal-config-id" class="text-lg font-black text-slate-900 tracking-wide mt-0.5">GGR-DLT-8824</p>
+            <p class="text-xs text-slate-500 mt-1">出示此代碼至全台 Gogoro 直營門市即可調閱客製清單與預約試乘。</p>
+          </div>
+          <div class="w-20 h-20 bg-white p-2 rounded-xl border border-gray-200 shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 36 36" class="w-full h-full fill-slate-900">
+              <rect x="2" y="2" width="10" height="10" rx="1.5" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+              <rect x="5" y="5" width="4" height="4"/>
+              <rect x="24" y="2" width="10" height="10" rx="1.5" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+              <rect x="27" y="5" width="4" height="4"/>
+              <rect x="2" y="24" width="10" height="10" rx="1.5" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+              <rect x="5" y="27" width="4" height="4"/>
+              <rect x="15" y="4" width="3" height="3"/>
+              <rect x="15" y="10" width="6" height="3"/>
+              <rect x="4" y="15" width="6" height="3"/>
+              <rect x="14" y="15" width="8" height="8" rx="1.5" fill="#00D26A"/>
+              <rect x="25" y="15" width="4" height="3"/>
+              <rect x="30" y="19" width="4" height="5"/>
+              <rect x="15" y="26" width="4" height="8"/>
+              <rect x="22" y="26" width="12" height="3"/>
+              <rect x="25" y="31" width="6" height="3"/>
+            </svg>
+          </div>
+        </div>
+        <div id="modal-summary-details" class="space-y-3 text-sm"></div>
+      </div>
+
+      <div class="p-5 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row gap-2.5">
+        <button type="button" onclick="copyConfigText()"
+          class="flex-1 py-2.5 px-4 rounded-full bg-white hover:bg-gray-100 text-slate-800 border border-gray-300 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+          <span>複製配置清單</span>
+        </button>
+        <button type="button" onclick="confirmStoreAppointment()"
+          class="flex-1 py-2.5 px-4 rounded-full bg-[#00D26A] hover:bg-[#00B85C] text-white font-bold text-xs sm:text-sm shadow-sm transition">
+          確認預約直營門市賞車
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示訊息 Toast -->
+  <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-[#00D26A]"></span>
+    <span id="toast-text">已完成操作</span>
+  </div>
+
+  <script>
+    const IMG_FOLDER = '';
+
+    const MODELS = {
+      delight: {
+        name: 'Gogoro Delight',
+        basePrice: 89800,
+        subtitle: '輕巧省力旗艦車款・全方位軟硬體可選配'
+      }
+    };
+
+    const COLOR_OPTIONS = [
+      { id: '泡泡粉', name: '泡泡粉 Bubble Pink', bodyHex: '#F4B8C8', price: 0 },
+      { id: '泡泡白', name: '泡泡白 Bubble White', bodyHex: '#F8FAFC', price: 0 },
+      { id: '電晶紫', name: '電晶紫 Electro Violet', bodyHex: '#A890D3', price: 1000 },
+      { id: '裸光金', name: '裸光金 Nude Gold', bodyHex: '#D8C2A8', price: 1000 },
+      { id: '夜光灰', name: '夜光灰 Luminous Grey', bodyHex: '#52525B', price: 1500 }
+    ];
+
+    // 7 項硬體選配：drivetrain 為標配雙向選擇（右＝皮帶，左＝鍊條），不收加購價
+    const HARDWARE_ITEMS = [
+      {
+        id: 'headlight',
+        title: 'LED 燈具造型',
+        desc: '高亮度廣角照明，可升級矩陣式光環日行燈',
+        price: 2800,
+        defaultEnabled: true,
+        angle: '左前',
+        pos: { top: '36%', left: '25%' },
+        options: ['標準膠囊 LED 頭燈', '升級矩陣光環 LED 頭燈 (+$2,800)']
+      },
+      {
+        id: 'color',
+        title: '車身與輪框顏色',
+        desc: 'PP 環保防刮材質車殼搭配同色系輕量化輪框',
+        price: 0,
+        isColorPicker: true,
+        defaultEnabled: true,
+        angle: '左前',
+        pos: { top: '57%', left: '19%' }
+      },
+      {
+        id: 'abs',
+        title: 'ABS 煞車系統',
+        desc: '雙迴路防鎖死煞車系統與陽極紅金屬卡鉗，雨天急煞更穩定',
+        price: 4500,
+        defaultEnabled: false,
+        angle: '左前',
+        pos: { top: '83%', left: '34%' },
+        options: ['SBS 同步煞車系統', '雙迴路 ABS 防鎖死煞車 (+$4,500)']
+      },
+      {
+        id: 'cockpit',
+        title: '儀表板與按鍵配色',
+        desc: '自訂負顯彩色儀表光環與夜光按鍵飾蓋',
+        price: 1200,
+        defaultEnabled: false,
+        angle: '左',
+        pos: { top: '17%', left: '33%' },
+        options: ['經典冷冽藍背光', '極光薄荷綠競技背光 (+$1,200)']
+      },
+      {
+        id: 'footpeg',
+        title: '飛旋踏板',
+        desc: '一按即彈出人體工學後座金屬踏板，收合時與車身齊平',
+        price: 1500,
+        defaultEnabled: true,
+        angle: '左',
+        pos: { top: '63%', left: '54%' },
+        options: ['固定式一體踏板', '自動彈出式飛旋踏板 (+$1,500)']
+      },
+      {
+        id: 'seat',
+        title: '坐墊材質',
+        desc: '符合人體工學支撐泡棉，可升級防滑透氣麂皮質感',
+        price: 2200,
+        defaultEnabled: false,
+        angle: '左後',
+        pos: { top: '34%', left: '56%' },
+        options: ['標準防潑水黑色皮質', '升級雙色咖啡麂皮質感 (+$2,200)']
+      },
+      {
+        id: 'drivetrain',
+        title: '傳動系統',
+        desc: '原廠標配雙向選擇：滑向右邊為「皮帶」（免上油、安靜滑順），滑向左邊為「鍊條」（經典機械傳動）',
+        price: 0,
+        isStandardToggle: true,
+        rightLabel: '皮帶',
+        leftLabel: '鍊條',
+        defaultEnabled: true, // true = 右邊(皮帶), false = 左邊(鍊條)
+        angle: '左後',
+        pos: { top: '72%', left: '52%' },
+        options: ['鍊條傳動（原廠標配）', '皮帶傳動（原廠標配）']
+      }
+    ];
+
+    const SOFTWARE_ITEMS = [
+      { id: 'tcs', name: 'TCS 循跡防滑系統', tag: '濕滑路面必備', desc: '即時偵測前後輪速差，雨天壓過標線或人孔蓋自動調配動力防打滑。', buyPrice: 2990, mode: 'trial' },
+      { id: 'cruise', name: '定速巡航模式', tag: '長途省力', desc: '騎乘時按下倒車鍵即可鎖定巡航車速，長距離直線道路減輕右手負擔。', buyPrice: 1990, mode: 'trial' },
+      { id: 'track', name: '賽道碼表', tag: '熱血數據', desc: '儀表板化身專業計時器，精準記錄單圈秒數與加速表現。', buyPrice: 990, mode: 'none' },
+      { id: 'autohold', name: '智慧駐車輔助', tag: '斜坡防滑', desc: '於斜坡停等紅燈時馬達自動微幅出力定住車身，無需長時間緊握煞車。', buyPrice: 1490, mode: 'none' },
+      { id: 'regen', name: '加強版電能回充', tag: '續航升級', desc: '鬆開油門即啟動高效率動能回收充電，同時提供平穩減速效果。', buyPrice: 990, mode: 'none' },
+      { id: 'walk', name: '省力牽車模式', tag: '移車神器', desc: '牽車時長按方向燈鍵，馬達提供緩慢前進動力，上坡推車毫不費力。', buyPrice: 1290, mode: 'none' },
+      { id: 'escort', name: '安心護送燈', tag: '夜間安全', desc: '車輛熄火上鎖後延遲點亮全車 LED 燈具，貼心照亮暗巷回家路。', buyPrice: 690, mode: 'none' },
+      { id: 'lte', name: 'LTE 智慧物聯網模式', tag: '遠端連線', desc: '內建 4G 連網模組，支援手機 App 遠端解鎖啟動、即時定位與異常通知。', buyPrice: 2490, mode: 'none' }
+    ];
+
+    let state = {
+      model: 'delight',
+      colorId: '泡泡粉',
+      angle: '左前',
+      activeHotspot: 'headlight',
+      activeTab: 'hardware',
+      hardware: HARDWARE_ITEMS.map(item => ({ ...item })),
+      software: SOFTWARE_ITEMS.map(item => ({ ...item }))
+    };
+
+    function getHotspotLabel(item) {
+      if (item.id === 'drivetrain') {
+        return item.defaultEnabled ? '皮帶傳動系統' : '鍊條傳動系統';
+      }
+      return item.title;
+    }
+
+    function init() {
+      renderTopColorSwatches();
+      renderHardwareList();
+      renderSoftwareList();
+      updateScooterImage(false);
+      renderAngleHotspots();
+      updatePricingAndSummary();
+    }
+
+    function updateScooterImage(animate = true) {
+      const img = document.getElementById('scooter-photo');
+      const fileName = `${IMG_FOLDER}delight${state.colorId}(${state.angle}).png`;
+      document.getElementById('stage-angle-badge').textContent = `視角：${state.angle}`;
+
+      if (!animate) {
+        img.src = fileName;
+        return;
+      }
+
+      img.classList.add('switching');
+      setTimeout(() => {
+        img.src = fileName;
+        img.onload = () => img.classList.remove('switching');
+        setTimeout(() => img.classList.remove('switching'), 180);
+      }, 110);
+    }
+
+    function renderAngleHotspots() {
+      const layer = document.getElementById('hotspots-layer');
+      const itemsInAngle = state.hardware.filter(h => h.angle === state.angle);
+
+      layer.innerHTML = itemsInAngle.map(item => {
+        const isActive = state.activeHotspot === item.id;
+        return `
+          <button type="button" onclick="focusHardwareItem('${item.id}')" id="hotspot-${item.id}"
+            style="top: ${item.pos.top}; left: ${item.pos.left};"
+            class="hotspot-pill ${isActive ? 'active font-bold' : 'bg-slate-800/90 font-semibold'} px-3.5 py-1.5 rounded-full text-white text-xs sm:text-[13px] border border-white/25 backdrop-blur-sm whitespace-nowrap flex items-center gap-1.5">
+            ${isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ''}
+            <span>${getHotspotLabel(item)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectAngle(newAngle, preferredHotspotId = null) {
+      const angleChanged = state.angle !== newAngle;
+      state.angle = newAngle;
+
+      ['左前', '左', '左後'].forEach(ang => {
+        const btn = document.getElementById(`angle-btn-${ang}`);
+        if (!btn) return;
+        if (ang === newAngle) {
+          btn.className = 'angle-btn px-4 py-1.5 rounded-full text-xs font-bold bg-[#00D26A] text-white shadow transition';
+        } else {
+          btn.className = 'angle-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition';
+        }
+      });
+
+      if (preferredHotspotId) {
+        state.activeHotspot = preferredHotspotId;
+      } else {
+        const firstInAngle = state.hardware.find(h => h.angle === newAngle);
+        if (firstInAngle) state.activeHotspot = firstInAngle.id;
+      }
+
+      if (angleChanged) {
+        updateScooterImage(true);
+      }
+      renderAngleHotspots();
+    }
+
+    function renderTopColorSwatches() {
+      const container = document.getElementById('top-color-swatches');
+      container.innerHTML = COLOR_OPTIONS.map(c => {
+        const isSelected = state.colorId === c.id;
+        return `
+          <button type="button" onclick="selectColor('${c.id}')" title="${c.name}"
+            class="w-7 h-7 rounded-full border-2 transition-transform flex items-center justify-center ${
+              isSelected ? 'border-[#00D26A] scale-110 ring-2 ring-[#00D26A]/30' : 'border-gray-300 hover:scale-105'
+            }"
+            style="background-color: ${c.bodyHex};">
+            ${isSelected ? `<span class="w-2 h-2 rounded-full ${c.id === '夜光灰' ? 'bg-white' : 'bg-slate-800'}"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectModel(modelKey) {
+      state.model = modelKey;
+      const modelData = MODELS[modelKey];
+      document.getElementById('panel-model-title').textContent = `${modelData.name} 線上選配`;
+      document.getElementById('base-price-text').textContent = `$${modelData.basePrice.toLocaleString()}`;
+      updatePricingAndSummary();
+    }
+
+    function selectColor(colorId) {
+      state.colorId = colorId;
+      const colorObj = COLOR_OPTIONS.find(c => c.id === colorId);
+      document.getElementById('stage-color-label').textContent = colorObj.name;
+      renderTopColorSwatches();
+      renderHardwareList();
+      updateScooterImage(true);
+      updatePricingAndSummary();
+      showToast(`已切換車色：${colorObj.name}`);
+    }
+
+    function focusHardwareItem(itemId, scrollCard = true) {
+      const item = state.hardware.find(h => h.id === itemId);
+      if (!item) return;
+
+      selectAngle(item.angle, itemId);
+
+      if (scrollCard) {
+        if (state.activeTab !== 'hardware') {
+          switchPanelTab('hardware');
+        }
+        setTimeout(() => {
+          const card = document.getElementById(`hw-card-${itemId}`);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.remove('card-highlight');
+            void card.offsetWidth;
+            card.classList.add('card-highlight');
+          }
+        }, 60);
+      }
+    }
+
+    function switchPanelTab(tabName) {
+      state.activeTab = tabName;
+      const hwBtn = document.getElementById('tab-btn-hardware');
+      const swBtn = document.getElementById('tab-btn-software');
+      const hwContent = document.getElementById('hardware-tab-content');
+      const swContent = document.getElementById('software-tab-content');
+
+      if (tabName === 'hardware') {
+        hwBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition flex items-center justify-center gap-1.5';
+        swBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition flex items-center justify-center gap-1.5';
+        hwContent.classList.remove('hidden');
+        swContent.classList.add('hidden');
+      } else {
+        swBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition flex items-center justify-center gap-1.5';
+        hwBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition flex items-center justify-center gap-1.5';
+        swContent.classList.remove('hidden');
+        hwContent.classList.add('hidden');
+      }
+    }
+
+    function toggleHardwareItem(itemId) {
+      const item = state.hardware.find(h => h.id === itemId);
+      if (!item || item.isColorPicker) return;
+      item.defaultEnabled = !item.defaultEnabled;
+      selectAngle(item.angle, itemId);
+      renderHardwareList();
+      updatePricingAndSummary();
+      if (item.isStandardToggle) {
+        showToast(`傳動系統已切換為：${item.defaultEnabled ? item.rightLabel : item.leftLabel}（原廠標配 $0）`);
+      }
+    }
+
+    function renderHardwareList() {
+      const container = document.getElementById('hardware-tab-content');
+      container.innerHTML = state.hardware.map(item => {
+        if (item.isColorPicker) {
+          const currentColor = COLOR_OPTIONS.find(c => c.id === state.colorId);
+          return `
+            <div id="hw-card-${item.id}" onclick="focusHardwareItem('${item.id}', false)"
+              class="p-4 rounded-2xl border border-gray-200 bg-white hover:border-gray-300 transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-slate-900">${item.title}</h3>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${item.angle}視角</span>
+                </div>
+                <span class="text-xs font-bold text-slate-700">
+                  ${currentColor.price > 0 ? `+$${currentColor.price.toLocaleString()}` : '已標配'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${currentColor.name}</p>
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                ${COLOR_OPTIONS.map(c => `
+                  <button type="button" onclick="event.stopPropagation(); selectColor('${c.id}')"
+                    class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition ${
+                      state.colorId === c.id
+                        ? 'border-[#00D26A] bg-emerald-50/70 text-slate-900'
+                        : 'border-gray-200 bg-gray-50 text-slate-600 hover:bg-gray-100'
+                    }">
+                    <span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background:${c.bodyHex}"></span>
+                    <span>${c.id}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        const isActive = item.defaultEnabled;
+
+        // 標配雙向滑桿（如傳動系統：右＝皮帶，左＝鍊條，無加購價）
+        if (item.isStandardToggle) {
+          return `
+            <div id="hw-card-${item.id}" onclick="focusHardwareItem('${item.id}', false)"
+              class="p-4 rounded-2xl border border-emerald-200/90 bg-emerald-50/20 hover:border-emerald-300 transition cursor-pointer">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h3 class="text-sm font-bold text-slate-900">${item.title}</h3>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${item.angle}視角</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                      原廠標配
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-1 leading-relaxed">${item.desc}</p>
+                  <div class="mt-2 text-xs font-semibold text-emerald-700">
+                    目前選擇：${isActive ? item.rightLabel : item.leftLabel}傳動
+                  </div>
+                </div>
+
+                <div class="flex flex-col items-end gap-1.5 shrink-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] font-bold ${!isActive ? 'text-slate-900' : 'text-slate-400'}">${item.leftLabel}</span>
+                    <button type="button" role="switch" aria-checked="${isActive}"
+                      onclick="event.stopPropagation(); toggleHardwareItem('${item.id}')"
+                      class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none bg-[#00D26A]">
+                      <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                        isActive ? 'translate-x-6' : 'translate-x-1'
+                      }"></span>
+                    </button>
+                    <span class="text-[11px] font-bold ${isActive ? 'text-[#00B85C]' : 'text-slate-400'}">${item.rightLabel}</span>
+                  </div>
+                  <span class="text-[11px] font-semibold text-slate-400">標配 $0</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // 一般加選硬體項目
+        return `
+          <div id="hw-card-${item.id}" onclick="focusHardwareItem('${item.id}', false)"
+            class="p-4 rounded-2xl border transition cursor-pointer ${
+              isActive ? 'border-emerald-300 bg-emerald-50/30' : 'border-gray-200 bg-white hover:border-gray-300'
+            }">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h3 class="text-sm font-bold text-slate-900">${item.title}</h3>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${item.angle}視角</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                    isActive ? 'bg-[#00D26A] text-white' : 'bg-gray-100 text-slate-500'
+                  }">
+                    ${isActive ? '加入選配' : '標準配置'}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">${item.desc}</p>
+                <div class="mt-2 text-xs font-semibold ${isActive ? 'text-emerald-700' : 'text-slate-600'}">
+                  目前規格：${item.options[isActive ? 1 : 0]}
+                </div>
+              </div>
+
+              <div class="flex flex-col items-end gap-2 shrink-0">
+                <button type="button" role="switch" aria-checked="${isActive}"
+                  onclick="event.stopPropagation(); toggleHardwareItem('${item.id}')"
+                  class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
+                    isActive ? 'bg-[#00D26A]' : 'bg-gray-300'
+                  }">
+                  <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                    isActive ? 'translate-x-6' : 'translate-x-1'
+                  }"></span>
+                </button>
+                <span class="text-xs font-bold ${isActive ? 'text-[#00B85C]' : 'text-slate-400'}">
+                  +$${item.price.toLocaleString()}
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setSoftwareMode(swId, targetMode) {
+      const sw = state.software.find(s => s.id === swId);
+      if (!sw) return;
+      sw.mode = (sw.mode === targetMode) ? 'none' : targetMode;
+      renderSoftwareList();
+      updatePricingAndSummary();
+    }
+
+    function renderSoftwareList() {
+      const container = document.getElementById('software-list-container');
+      container.innerHTML = state.software.map(sw => {
+        const isTrial = sw.mode === 'trial';
+        const isBuy = sw.mode === 'buy';
+        return `
+          <div class="p-4 rounded-2xl border transition ${
+            isTrial ? 'border-sky-300 bg-sky-50/30' : isBuy ? 'border-emerald-300 bg-emerald-50/30' : 'border-gray-200 bg-white'
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h4 class="text-sm font-bold text-slate-900">${sw.name}</h4>
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">${sw.tag}</span>
+              </div>
+              <span class="text-xs font-bold text-slate-500">買斷 $${sw.buyPrice.toLocaleString()}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">${sw.desc}</p>
+
+            <div class="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" onclick="setSoftwareMode('${sw.id}', 'trial')"
+                class="py-1.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1 ${
+                  isTrial
+                    ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+                    : 'bg-white text-slate-700 border-gray-200 hover:border-sky-400'
+                }">
+                <span>${isTrial ? '✓ 已選 7天免費體驗' : '7天免費體驗 ($0)'}</span>
+              </button>
+              <button type="button" onclick="setSoftwareMode('${sw.id}', 'buy')"
+                class="py-1.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1 ${
+                  isBuy
+                    ? 'bg-[#00D26A] text-white border-[#00D26A] shadow-sm'
+                    : 'bg-white text-slate-700 border-gray-200 hover:border-emerald-400'
+                }">
+                <span>${isBuy ? '✓ 直接買斷' : `直接買斷 +$${sw.buyPrice.toLocaleString()}`}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updatePricingAndSummary() {
+      const basePrice = MODELS[state.model].basePrice;
+      const colorObj = COLOR_OPTIONS.find(c => c.id === state.colorId);
+      const driveItem = state.hardware.find(h => h.id === 'drivetrain');
+      const driveLabel = driveItem && driveItem.defaultEnabled ? '皮帶傳動' : '鍊條傳動';
+
+      // 加選項目不含標配雙向滑桿（傳動系統）與 $0 車色
+      const enabledHw = state.hardware.filter(h => !h.isColorPicker && !h.isStandardToggle && h.defaultEnabled);
+      const hwTotal = enabledHw.reduce((sum, h) => sum + h.price, 0) + colorObj.price;
+
+      const trialSw = state.software.filter(s => s.mode === 'trial');
+      const buySw = state.software.filter(s => s.mode === 'buy');
+      const swTotal = buySw.reduce((sum, s) => sum + s.buyPrice, 0);
+
+      const total = basePrice + hwTotal + swTotal;
+      const formattedTotal = `$${total.toLocaleString()}`;
+
+      document.getElementById('header-total-price').textContent = formattedTotal;
+      document.getElementById('summary-total-price').textContent = formattedTotal;
+
+      const totalSelectedCount = enabledHw.length + buySw.length + (colorObj.price > 0 ? 1 : 0);
+      document.getElementById('hw-count-pill').textContent = enabledHw.length;
+      document.getElementById('sw-count-pill').textContent = trialSw.length + buySw.length;
+      document.getElementById('summary-hw-count').textContent = totalSelectedCount;
+      document.getElementById('summary-trial-count').textContent = trialSw.length;
+      document.getElementById('cta-button-text').textContent =
+        `已選配 ${totalSelectedCount} 項｜儲存配置並預約門市賞車`;
+
+      const badgesBar = document.getElementById('active-badges-bar');
+      const badgeItems = [
+        colorObj.id,
+        driveLabel,
+        ...enabledHw.map(h => h.title),
+        ...trialSw.map(s => `${s.name} (7天體驗)`)
+      ];
+      badgesBar.innerHTML = badgeItems.map(label => `
+        <span class="px-2.5 py-1 rounded-full bg-gray-100 text-slate-700 font-semibold text-[11px]">
+          ${label}
+        </span>
+      `).join('');
+    }
+
+    function resetConfig() {
+      state.model = 'delight';
+      state.colorId = '泡泡粉';
+      state.angle = '左前';
+      state.activeHotspot = 'headlight';
+      state.hardware = HARDWARE_ITEMS.map(item => ({ ...item }));
+      state.software = SOFTWARE_ITEMS.map(item => ({ ...item }));
+      selectModel('delight');
+      selectColor('泡泡粉');
+      selectAngle('左前', 'headlight');
+      renderHardwareList();
+      renderSoftwareList();
+      updatePricingAndSummary();
+      showToast('已恢復預設展示配置');
+    }
+
+    function openBookingModal() {
+      const modelData = MODELS[state.model];
+      const colorObj = COLOR_OPTIONS.find(c => c.id === state.colorId);
+      const driveItem = state.hardware.find(h => h.id === 'drivetrain');
+      const driveLabel = driveItem && driveItem.defaultEnabled ? '皮帶傳動' : '鍊條傳動';
+      const enabledHw = state.hardware.filter(h => !h.isColorPicker && !h.isStandardToggle && h.defaultEnabled);
+      const trialSw = state.software.filter(s => s.mode === 'trial');
+      const buySw = state.software.filter(s => s.mode === 'buy');
+
+      const randomCode = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('modal-config-id').textContent = `GGR-DLT-${randomCode}`;
+
+      const totalStr = document.getElementById('summary-total-price').textContent;
+
+      document.getElementById('modal-summary-details').innerHTML = `
+        <div class="flex justify-between py-2 border-b border-gray-100">
+          <span class="text-slate-500">選定車款與車色</span>
+          <span class="font-bold text-slate-900">${modelData.name}（${colorObj.name}）</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-gray-100">
+          <span class="text-slate-500">傳動系統（標配 $0）</span>
+          <span class="font-bold text-slate-900">${driveLabel}</span>
+        </div>
+        <div class="py-2 border-b border-gray-100">
+          <span class="text-slate-500 block mb-1.5">硬體與外觀加選項目（${enabledHw.length} 項）</span>
+          ${enabledHw.length > 0
+            ? `<div class="flex flex-wrap gap-1.5">${enabledHw.map(h => `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-semibold">${h.title} (+$${h.price.toLocaleString()})</span>`).join('')}</div>`
+            : `<span class="text-xs text-slate-400">維持全車原廠標準配置</span>`
+          }
+        </div>
+        <div class="py-2 border-b border-gray-100">
+          <span class="text-slate-500 block mb-1.5">iQ System 智慧軟體（7天免費體驗 / 買斷）</span>
+          ${(trialSw.length + buySw.length) > 0
+            ? `<div class="flex flex-wrap gap-1.5">
+                ${trialSw.map(s => `<span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 text-xs font-semibold">${s.name}（7天免費體驗）</span>`).join('')}
+                ${buySw.map(s => `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-semibold">${s.name}（買斷 +$${s.buyPrice.toLocaleString()}）</span>`).join('')}
+               </div>`
+            : `<span class="text-xs text-slate-400">尚未勾選軟體功能</span>`
+          }
+        </div>
+        <div class="flex justify-between items-center pt-1">
+          <span class="font-bold text-slate-700">預估總金額（未含補助）</span>
+          <span class="text-xl font-black text-[#00B85C]">${totalStr}</span>
+        </div>
+      `;
+
+      const modal = document.getElementById('booking-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('booking-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyConfigText() {
+      const modelData = MODELS[state.model];
+      const colorObj = COLOR_OPTIONS.find(c => c.id === state.colorId);
+      const driveItem = state.hardware.find(h => h.id === 'drivetrain');
+      const driveLabel = driveItem && driveItem.defaultEnabled ? '皮帶傳動' : '鍊條傳動';
+      const enabledHw = state.hardware.filter(h => !h.isColorPicker && !h.isStandardToggle && h.defaultEnabled).map(h => h.title);
+      const trialSw = state.software.filter(s => s.mode === 'trial').map(s => s.name);
+      const buySw = state.software.filter(s => s.mode === 'buy').map(s => s.name);
+      const code = document.getElementById('modal-config-id').textContent;
+      const total = document.getElementById('summary-total-price').textContent;
+
+      const text = [
+        `【Gogoro 線上客製選配平台 — 輪到你作主】`,
+        `配置代碼：${code}`,
+        `車款配色：${modelData.name} - ${colorObj.name}`,
+        `傳動系統：${driveLabel}（標配 $0）`,
+        `硬體加選：${enabledHw.length ? enabledHw.join('、') : '無'}`,
+        `7天免費體驗軟體：${trialSw.length ? trialSw.join('、') : '無'}`,
+        `直接買斷軟體：${buySw.length ? buySw.join('、') : '無'}`,
+        `預估總價：${total}`
+      ].join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製專屬客製配置清單！');
+      } catch (e) {
+        showToast('複製完成');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function confirmStoreAppointment() {
+      closeBookingModal();
+      showToast('已建立門市賞車預約單，配置同步至 Gogoro App！');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast-msg');
+      document.getElementById('toast-text').textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
